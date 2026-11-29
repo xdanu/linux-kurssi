@@ -12,21 +12,67 @@
     <header class="chat__header">
       <div>
         <h1>LLM-chat</h1>
-        <p class="chat__meta">Malli: <code>{{ model }}</code> · Nginx → Gunicorn/Flask → Ollama · MariaDB</p>
+        <p class="chat__meta">Malli: <code>{{ model }}</code> · Nginx → Gunicorn</p>
       </div>
       <button type="button" id="new-chat" class="btn btn--ghost">Uusi keskustelu</button>
     </header>
 
     <section id="messages" class="chat__messages" aria-live="polite">
-      <p class="chat__empty" id="empty-hint">Kirjoita viesti alle aloittaaksesi keskustelun.</p>
+      <p class="chat__empty" id="empty-hint">Kirjoita viesti alle aloittaaksesi</p>
     </section>
 
     <form id="chat-form" class="chat__form" autocomplete="off">
       <textarea id="message" name="message" rows="2" maxlength="2000"
-                placeholder="Kirjoita viesti… (Enter lähettää, Shift+Enter rivinvaihto)" required></textarea>
+                placeholder="Kirjoita viesti… (Enter lähettää, Shift+Enter rivinvaihto)"></textarea>
       <button type="submit" id="send" class="btn">Lähetä</button>
     </form>
   </main>
+
+  <section id="viikko5-info">
+    <h2>Viikko 5</h2>
+    <p>a diagram or description of the request path (browser → Nginx → application → model / database)<br>
+    -browser -> nginx -> chatapp.service -> model</p>
+    <p>a description of the pipeline: what runs on pull requests, what runs on main, and how a deployment is verified<br>
+    -the automated tests run on pull requests. if passed, Deployment action runs on main. a deployment is verified if the services run without errors and returns the latest SHA.</p>
+    <p>the Linux users, database users, file ownership and permissions you used, and where the secrets are stored<br>
+    -user: chatapp.service has its own user and owns the related files and has required permissions. secrets are in GitHub secrets</p>
+    <p>how you added /viikko5/ to Nginx without affecting other sites or pages<br>
+    -it uses a snippet</p>
+    <p>your model choice and the server's memory and disk usage<br>
+    -Model: qwen2.5:1.5b. 6.3Gi available memory, 71G free disk space</p>
+    <p>if you completed Week 4: whether the chat database is replicated to server B, and why or why not<br>
+    -No, because i didn't want to do it</p>
+    <pre>chatapp.service - LLM-chat (Flask + Gunicorn)
+     Loaded: loaded (/etc/systemd/system/chatapp.service; enabled; preset: enab>
+     Active: active (running) since Sun 2026-11-29 19:49:02 EET; 1h 25min ago
+
+-rw-rw-r-- 1 ubuntu ubuntu    41 Nov 29 19:49 REVISION
+-rw-r--r-- 1 ubuntu ubuntu  4482 Nov 29 19:48 app.py
+-rw-r--r-- 1 ubuntu ubuntu  1918 Nov 29 19:48 db.py
+drwxr-xr-x 5 ubuntu chatapp 4096 Nov 29 19:48 deploy
+-rw-r--r-- 1 ubuntu ubuntu   150 Nov 29 19:48 pyproject.toml
+-rw-r--r-- 1 ubuntu ubuntu    40 Nov 29 19:48 requirements-dev.txt
+-rw-r--r-- 1 ubuntu ubuntu    61 Nov 29 19:48 requirements.txt
+drwxr-xr-x 2 ubuntu chatapp 4096 Nov 29 19:48 scripts
+-rw-r--r-- 1 ubuntu ubuntu  4644 Nov 29 19:48 server-setup.sh
+drwxr-xr-x 2 ubuntu chatapp 4096 Nov 29 20:03 static
+drwxr-xr-x 2 ubuntu chatapp 4096 Nov 29 20:34 templates
+-rw-r--r-- 1 ubuntu ubuntu  4979 Nov 29 19:48 test_app.py
+
+
+State     Recv-Q    Send-Q       Local Address:Port        Peer Address:Port    Process
+LISTEN    0         80                 0.0.0.0:3306             0.0.0.0:*        users:(("mariadbd",pid=24231,fd=31))
+LISTEN    0         4096             127.0.0.1:11434            0.0.0.0:*        users:(("ollama",pid=643701,fd=4))
+LISTEN    0         4096         127.0.0.53%lo:53               0.0.0.0:*        users:(("systemd-resolve",pid=520,fd=17))
+LISTEN    0         2048             127.0.0.1:8000             0.0.0.0:*        users:(("gunicorn",pid=487025,fd=3),("gunicorn",pid=487022,fd=3),("gunicorn",pid=487004,fd=3))
+LISTEN    0         4096            127.0.0.54:53               0.0.0.0:*        users:(("systemd-resolve",pid=520,fd=19))
+LISTEN    0         4096               0.0.0.0:22               0.0.0.0:*        users:(("sshd",pid=970,fd=3),("systemd",pid=1,fd=111))
+LISTEN    0         511                0.0.0.0:80               0.0.0.0:*        users:(("nginx",pid=655150,fd=6),("nginx",pid=655149,fd=6),("nginx",pid=655148,fd=6),("nginx",pid=655147,fd=6),("nginx",pid=653623,fd=6))
+LISTEN    0         4096                  [::]:22                  [::]:*        users:(("sshd",pid=970,fd=4),("systemd",pid=1,fd=112))</pre>
+    <p>one problem you solved or one thing you learned<br>
+    -i couldn't send messages to the chat at first. emptying the browsers cache fixed it</p>
+  </section>
+
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
